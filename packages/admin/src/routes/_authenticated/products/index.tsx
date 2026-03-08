@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Button } from '@/components/ui/button'
-import { ResourceTable, resourceSearchSchema } from '@/components/resource-table'
-import { spreeClient } from '@/client'
-import { useAuth } from '@/hooks/use-auth'
 import { PlusIcon } from 'lucide-react'
+import { spreeClient } from '@/client'
+import { ResourceTable, resourceSearchSchema } from '@/components/resource-table'
+import { Button } from '@/components/ui/button'
+import { useAuth } from '@/hooks/use-auth'
 import '@/tables/products'
 
 export const Route = createFileRoute('/_authenticated/products/')({
@@ -19,9 +19,7 @@ function ProductsPage() {
     <ResourceTable
       tableKey="products"
       queryKey="products"
-      queryFn={(params) =>
-        spreeClient.admin.products.list(params, { token: token! })
-      }
+      queryFn={(params) => spreeClient.admin.products.list(params, { token: token! })}
       searchParams={searchParams}
       actions={
         <Button size="sm" className="h-[2.125rem]">
