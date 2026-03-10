@@ -1,4 +1,4 @@
-import type { AdminImage, AdminProduct } from '@spree/sdk'
+import type { Image, Product } from '@spree/admin-sdk'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import {
@@ -61,7 +61,7 @@ export const Route = createFileRoute('/_authenticated/products/$productId')({
 // Helpers
 // ---------------------------------------------------------------------------
 
-function productToFormValues(product: AdminProduct): ProductFormValues {
+function productToFormValues(product: Product): ProductFormValues {
   const master = product.master_variant
 
   return {
@@ -115,7 +115,7 @@ function ProductDetailPage() {
 // Form
 // ---------------------------------------------------------------------------
 
-function ProductForm({ product }: { product: AdminProduct }) {
+function ProductForm({ product }: { product: Product }) {
   const { productId } = Route.useParams()
   const router = useRouter()
   const updateProduct = useUpdateProduct()
@@ -357,7 +357,7 @@ function MediaCard({ productId }: { productId: string }) {
             {assets.map((asset) => (
               <MediaThumbnail
                 key={asset.id}
-                asset={asset as AdminImage}
+                asset={asset as Image}
                 onDelete={() => handleDeleteAsset(asset.id)}
               />
             ))}
@@ -416,7 +416,7 @@ function MediaThumbnail({
   asset,
   onDelete,
 }: {
-  asset: AdminImage
+  asset: Image
   onDelete: () => void
 }) {
   const imageUrl = asset.small_url || asset.mini_url || asset.original_url
@@ -549,7 +549,7 @@ function InventoryCard({ form }: FormCardProps) {
 // SEO
 // ---------------------------------------------------------------------------
 
-function SEOCard({ form, product }: FormCardProps & { product: AdminProduct }) {
+function SEOCard({ form, product }: FormCardProps & { product: Product }) {
   const slug = form.watch('slug')
   const metaTitle = form.watch('meta_title')
   const metaDescription = form.watch('meta_description')

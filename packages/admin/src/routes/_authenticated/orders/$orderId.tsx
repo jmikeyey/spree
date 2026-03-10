@@ -1,4 +1,4 @@
-import type { AdminAddress, AdminOrder } from '@spree/sdk'
+import type { Address, Order } from '@spree/admin-sdk'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import {
@@ -18,7 +18,7 @@ import {
   XCircleIcon,
 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { spreeClient } from '@/client'
+import { adminClient } from '@/client'
 import { Badge, StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -55,29 +55,23 @@ export const Route = createFileRoute('/_authenticated/orders/$orderId')({
 // ---------------------------------------------------------------------------
 
 function useOrder(orderId: string) {
-  const { token } = useAuth()
   return useQuery({
     queryKey: ['order', orderId],
     queryFn: () =>
-      spreeClient.admin.orders.get(
-        orderId,
-        {
-          expand: [
-            'line_items',
-            'shipments',
-            'shipments.shipping_method',
-            'shipments.stock_location',
-            'payments',
-            'payments.payment_method',
-            'bill_address',
-            'ship_address',
-            'user',
-            'adjustments',
-          ],
-        },
-        { token: token! },
-      ),
-    enabled: !!token,
+      adminClient.orders.get(orderId, {
+        expand: [
+          'line_items',
+          'shipments',
+          'shipments.shipping_method',
+          'shipments.stock_location',
+          'payments',
+          'payments.payment_method',
+          'bill_address',
+          'ship_address',
+          'user',
+          'adjustments',
+        ],
+      }),
   })
 }
 
@@ -159,16 +153,16 @@ function OrderDetailPage() {
 // Header
 // ---------------------------------------------------------------------------
 
-function OrderHeader({ order }: { order: AdminOrder }) {
+function OrderHeader({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const { token } = useAuth()
   const backUrl = order.completed_at ? '/orders' : '/orders/drafts'
 
   const cancelMutation = useOrderMutation(orderId, () =>
-    spreeClient.admin.orders.cancel(orderId, {}, { token: token! }),
+    adminClient.orders.cancel(orderId),
   )
   const resendMutation = useOrderMutation(orderId, () =>
-    spreeClient.admin.orders.resendConfirmation(orderId, {}, { token: token! }),
+    adminClient.orders.resendConfirmation(orderId),
   )
 
   return (
@@ -252,7 +246,7 @@ function AddLineItemDialog({
 }) {
   const { token } = useAuth()
   const mutation = useOrderMutation(orderId, (params: { variant_id: string; quantity: number }) =>
-    spreeClient.admin.orders.lineItems.create(orderId, params, { token: token! }),
+    adminClient.orders.lineItems.create(orderId, params),
   )
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -313,7 +307,7 @@ function EditQuantityDialog({
 }) {
   const { token } = useAuth()
   const mutation = useOrderMutation(orderId, (params: { quantity: number }) =>
-    spreeClient.admin.orders.lineItems.update(orderId, lineItemId, params, { token: token! }),
+    adminClient.orders.lineItems.update(orderId, lineItemId, params),
   )
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -361,7 +355,7 @@ function EditQuantityDialog({
   )
 }
 
-function LineItemsCard({ order }: { order: AdminOrder }) {
+function LineItemsCard({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const { token } = useAuth()
   const items = order.line_items ?? []
@@ -369,7 +363,7 @@ function LineItemsCard({ order }: { order: AdminOrder }) {
   const [editItem, setEditItem] = useState<{ id: string; quantity: number } | null>(null)
 
   const deleteMutation = useOrderMutation(orderId, (lineItemId: string) =>
-    spreeClient.admin.orders.lineItems.delete(orderId, lineItemId, { token: token! }),
+    adminClient.orders.lineItems.delete(orderId, lineItemId),
   )
 
   return (
@@ -514,7 +508,7 @@ function EditTrackingDialog({
 }) {
   const { token } = useAuth()
   const mutation = useOrderMutation(orderId, (params: { tracking: string }) =>
-    spreeClient.admin.orders.shipments.update(orderId, shipmentId, params, { token: token! }),
+    adminClient.orders.shipments.update(orderId, shipmentId, params),
   )
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -556,7 +550,7 @@ function EditTrackingDialog({
   )
 }
 
-function ShipmentsCard({ order }: { order: AdminOrder }) {
+function ShipmentsCard({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const { token } = useAuth()
   const shipments = order.shipments ?? []
@@ -566,10 +560,10 @@ function ShipmentsCard({ order }: { order: AdminOrder }) {
   } | null>(null)
 
   const shipMutation = useOrderMutation(orderId, (shipmentId: string) =>
-    spreeClient.admin.orders.shipments.ship(orderId, shipmentId, {}, { token: token! }),
+    adminClient.orders.shipments.ship(orderId, shipmentId),
   )
   const cancelShipmentMutation = useOrderMutation(orderId, (shipmentId: string) =>
-    spreeClient.admin.orders.shipments.cancel(orderId, shipmentId, {}, { token: token! }),
+    adminClient.orders.shipments.cancel(orderId, shipmentId),
   )
 
   if (shipments.length === 0) return null
@@ -701,16 +695,16 @@ function ShipmentsCard({ order }: { order: AdminOrder }) {
 // Payments
 // ---------------------------------------------------------------------------
 
-function PaymentsCard({ order }: { order: AdminOrder }) {
+function PaymentsCard({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const { token } = useAuth()
   const payments = order.payments ?? []
 
   const captureMutation = useOrderMutation(orderId, (paymentId: string) =>
-    spreeClient.admin.orders.payments.capture(orderId, paymentId, {}, { token: token! }),
+    adminClient.orders.payments.capture(orderId, paymentId),
   )
   const voidMutation = useOrderMutation(orderId, (paymentId: string) =>
-    spreeClient.admin.orders.payments.void(orderId, paymentId, {}, { token: token! }),
+    adminClient.orders.payments.void(orderId, paymentId),
   )
 
   if (payments.length === 0) return null
@@ -815,7 +809,7 @@ function AddAdjustmentDialog({
 }) {
   const { token } = useAuth()
   const mutation = useOrderMutation(orderId, (params: { label: string; amount: number }) =>
-    spreeClient.admin.orders.adjustments.create(orderId, params, { token: token! }),
+    adminClient.orders.adjustments.create(orderId, params),
   )
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -870,7 +864,7 @@ function AddAdjustmentDialog({
   )
 }
 
-function AdjustmentsCard({ order }: { order: AdminOrder }) {
+function AdjustmentsCard({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const { token } = useAuth()
   const adjustments = (order.adjustments ?? []).filter(
@@ -879,7 +873,7 @@ function AdjustmentsCard({ order }: { order: AdminOrder }) {
   const [addOpen, setAddOpen] = useState(false)
 
   const deleteMutation = useOrderMutation(orderId, (adjustmentId: string) =>
-    spreeClient.admin.orders.adjustments.delete(orderId, adjustmentId, { token: token! }),
+    adminClient.orders.adjustments.delete(orderId, adjustmentId),
   )
 
   return (
@@ -989,7 +983,7 @@ function SummaryRow({
   )
 }
 
-function OrderSummaryCard({ order }: { order: AdminOrder }) {
+function OrderSummaryCard({ order }: { order: Order }) {
   const outstandingBalance = Number.parseFloat(order.total) - Number.parseFloat(order.payment_total)
 
   return (
@@ -1062,7 +1056,7 @@ function AddressBlock({
   address,
 }: {
   title: string
-  address: AdminAddress | null | undefined
+  address: Address | null | undefined
 }) {
   return (
     <div>
@@ -1095,13 +1089,13 @@ function EditAddressDialog({
 }: {
   orderId: string
   type: 'ship_address' | 'bill_address'
-  address: AdminAddress | null | undefined
+  address: Address | null | undefined
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
   const { token } = useAuth()
   const mutation = useOrderMutation(orderId, (params: Record<string, unknown>) =>
-    spreeClient.admin.orders.update(orderId, { [type]: params } as any, { token: token! }),
+    adminClient.orders.update(orderId, { [type]: params } as any),
   )
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -1202,7 +1196,7 @@ function EditAddressDialog({
   )
 }
 
-function CustomerCard({ order }: { order: AdminOrder }) {
+function CustomerCard({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const user = order.user
   const [editAddress, setEditAddress] = useState<'ship_address' | 'bill_address' | null>(null)
@@ -1278,12 +1272,12 @@ function CustomerCard({ order }: { order: AdminOrder }) {
 // Special Instructions
 // ---------------------------------------------------------------------------
 
-function SpecialInstructionsCard({ order }: { order: AdminOrder }) {
+function SpecialInstructionsCard({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const { token } = useAuth()
   const [editing, setEditing] = useState(false)
   const mutation = useOrderMutation(orderId, (params: { special_instructions: string }) =>
-    spreeClient.admin.orders.update(orderId, params, { token: token! }),
+    adminClient.orders.update(orderId, params),
   )
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -1334,12 +1328,12 @@ function SpecialInstructionsCard({ order }: { order: AdminOrder }) {
 // Internal Note
 // ---------------------------------------------------------------------------
 
-function InternalNoteCard({ order }: { order: AdminOrder }) {
+function InternalNoteCard({ order }: { order: Order }) {
   const { orderId } = Route.useParams()
   const { token } = useAuth()
   const [editing, setEditing] = useState(false)
   const mutation = useOrderMutation(orderId, (params: { internal_note: string }) =>
-    spreeClient.admin.orders.update(orderId, params, { token: token! }),
+    adminClient.orders.update(orderId, params),
   )
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
