@@ -72,7 +72,6 @@ export function Pagination({
             </span>
             <div className="flex items-center gap-1">
               <Button
-                variant="outline"
                 size="icon-sm"
                 className="hidden lg:flex"
                 disabled={!meta.previous}
@@ -82,7 +81,6 @@ export function Pagination({
                 <ChevronsLeftIcon />
               </Button>
               <Button
-                variant="outline"
                 size="icon-sm"
                 disabled={!meta.previous}
                 onClick={() => meta.previous && onPageChange(meta.previous)}
@@ -91,7 +89,6 @@ export function Pagination({
                 <ChevronLeftIcon />
               </Button>
               <Button
-                variant="outline"
                 size="icon-sm"
                 disabled={!meta.next}
                 onClick={() => meta.next && onPageChange(meta.next)}
@@ -100,7 +97,6 @@ export function Pagination({
                 <ChevronRightIcon />
               </Button>
               <Button
-                variant="outline"
                 size="icon-sm"
                 className="hidden lg:flex"
                 disabled={!meta.next}
