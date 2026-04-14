@@ -22,6 +22,7 @@ import {
 import { type FormEvent, useState } from 'react'
 import { useConfirm } from '@/components/confirm-dialog'
 import { adminClient } from '@/client'
+import { formatRelativeTime } from '@/lib/formatters'
 import { Badge, StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -115,16 +116,6 @@ function formatDate(iso: string | null) {
   })
 }
 
-function timeAgo(iso: string | null) {
-  if (!iso) return ''
-  const diff = Date.now() - new Date(iso).getTime()
-  const minutes = Math.floor(diff / 60000)
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  return `${days}d ago`
-}
 
 // ---------------------------------------------------------------------------
 // Page
@@ -190,7 +181,7 @@ function OrderHeader({ order }: { order: Order }) {
 
       {order.completed_at && (
         <span className="text-sm text-muted-foreground">
-          Completed {timeAgo(order.completed_at)}
+          Completed {order.completed_at ? formatRelativeTime(order.completed_at) : ''}
         </span>
       )}
 
@@ -762,7 +753,7 @@ function ShipmentsCard({ order }: { order: Order }) {
 
               {fulfillment.fulfilled_at && (
                 <span className="text-xs text-muted-foreground">
-                  Shipped {timeAgo(fulfillment.fulfilled_at)}
+                  Shipped {fulfillment.fulfilled_at ? formatRelativeTime(fulfillment.fulfilled_at) : ''}
                 </span>
               )}
             </div>
