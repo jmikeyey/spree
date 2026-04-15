@@ -52,7 +52,7 @@ function DashboardPage() {
     to: new Date(),
   })
 
-  const { data, isLoading } = useQuery({
+  const { data } = useQuery({
     queryKey: ['dashboard', 'analytics', dateRange.from.toISOString(), dateRange.to.toISOString()],
     queryFn: () =>
       adminClient.dashboard.analytics({
