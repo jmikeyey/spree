@@ -60,6 +60,7 @@ function DashboardPage() {
         date_to: dateRange.to.toISOString(),
       }),
     staleTime: 5 * 60 * 1000,
+    placeholderData: (previousData) => previousData,
   })
 
   if (!data) {
